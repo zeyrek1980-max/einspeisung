@@ -79,6 +79,15 @@ Die Seite soll ohne Zutun aktuell bleiben, auch wenn monatelang niemand nachsieh
 - **Inaktivität:** GitHub schaltet Zeitpläne in öffentlichen Repositories nach 60 Tagen ohne Aktivität ab. Der Workflow
   legt deshalb nach 40 Tagen einen kleinen Commit an.
 
+### Stromsteuer 2027
+
+Die Stromsteuer für alle Verbraucher sinkt vom 01.01.2027 bis zum 31.12.2027 von 2,05 auf 0,1 ct/kWh (Bundestag am
+27.11.2026 beschlossen, Bundesrat am 18.12.2026 offen). Mit 19 % Mehrwertsteuer sind das 2,32 ct weniger je kWh.
+`tarif.json` rechnet deshalb ab 01.01.2027 mit 33,18 ct statt 35,50 ct und ab 01.01.2028 wieder mit 35,50 ct. Das ist
+eine Annahme: Ob und wann sonnen die Senkung weitergibt, steht erst in der Preismitteilung. Stimmt der neue Preis nicht,
+den Satz in `tarif.json` ändern. Ein Eintrag mit `note` zeigt die Anmerkung auf der Seite, im Dezember schon als
+Vorschau (60 Tage vor Beginn). Die Kachel „Seit 01.09.2026“ zählt über den Jahreswechsel weiter ab Startdatum.
+
 ## Grenzen
 
 - Das Portal liefert die Werte mit etwa 15 bis 30 Minuten Verzögerung. Live-Leistung kommt separat von sonnen.

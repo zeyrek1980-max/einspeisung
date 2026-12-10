@@ -5,7 +5,9 @@
     { "from": "2026-09-01", "ct": 8.25 }
   ],
   "buyRates": [
-    { "from": "0000-01-01", "ct": 35.5 }
+    { "from": "0000-01-01", "ct": 35.5 },
+    { "from": "2027-01-01", "ct": 33.18, "note": "Die Stromsteuer sinkt 2027 von 2,05 auf 0,1 ct/kWh, mit Mehrwertsteuer 2,32 ct weniger (35,50 → 33,18 ct). Angenommen, dass sonnen das weitergibt. Bitte mit der Preismitteilung von sonnen abgleichen." },
+    { "from": "2028-01-01", "ct": 35.5, "note": "Die Senkung der Stromsteuer ist zunächst nur bis 31.12.2027 beschlossen. Gilt sie länger, den Satz in tarif.json anpassen." }
   ],
   "monthly": {
     "abschlag": [

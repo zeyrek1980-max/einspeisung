@@ -127,6 +127,8 @@ body[data-mode="buy"]{--accent:#2f6fd0;--accent-ink:#ffffff;--bar:#8fb2ea}
     <button class="tile" data-view="year" aria-pressed="false"><div class="t" id="yearTileLabel">Jahr</div><div class="k num"><span>–</span><small>kWh</small></div><div class="e num">–</div></button>
   </div>
 
+  <div class="note" id="rateNote" hidden></div>
+
   <div class="card">
     <div class="nav">
       <button class="iconbtn" id="prev" aria-label="Zurück">‹</button>
@@ -382,6 +384,19 @@ function renderHero() {
   $('#watt').textContent = nf0.format(w);
   const ct = rateAt(todayKey());
   $('#chips').innerHTML = `<span>Stand<b class="num">${fmtTime(D.asOf)} Uhr</b></span><span>${buyMode ? 'Strompreis' : 'Vergütung'}<b class="num">${ct === null ? '–' : nfCt.format(ct) + ' ct'}</b></span><span>Zählung ab<b class="num">${D.startDate ? dm(D.startDate) : '–'}</b></span>`;
+  const rn = rateNote();
+  $('#rateNote').textContent = rn; $('#rateNote').hidden = !rn;
+}
+// Anmerkung zum Satz in tarif.json: gilt der heutige Satz mit Anmerkung, oder kommt in den nächsten 60 Tagen einer mit Anmerkung?
+function rateNote() {
+  const today = todayKey();
+  let cur = null, next = null;
+  for (const r of (mode === 'buy' ? D.buyRates : D.rates) || []) { if (r.from <= today) cur = r; else if (!next) next = r; }
+  if (cur && cur.note) return cur.note;
+  if (next && next.note && Date.parse(next.from) - Date.parse(today) < 60 * 86400e3) {
+    return `Ab ${new Date(next.from + 'T12:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}: ${nfCt.format(next.ct)} ct. ${next.note}`;
+  }
+  return '';
 }
 // Der Zugriffsschlüssel kommt verschlüsselt mit den Zahlen und gilt 2 Stunden. Die Seite fragt sonnen direkt ab.
 async function pollLive() {
@@ -402,8 +417,9 @@ function render() {
   applyMode();
   const t = todayKey();
   const set = (i, s) => { const el = document.querySelectorAll('.tile')[i]; el.querySelector('.k span').textContent = nfKwh(s.kwh); el.querySelector('.e').textContent = eur(s.eur); };
-  set(0, series('day', t).total); set(1, series('month', t.slice(0, 7)).total); set(2, series('year', t.slice(0, 4)).total);
-  $('#yearTileLabel').textContent = D.startDate ? 'Seit ' + dm(D.startDate) : 'Jahr';
+  set(0, series('day', t).total); set(1, series('month', t.slice(0, 7)).total); set(2, D.startDate ? totalSince(mode) : series('year', t.slice(0, 4)).total);
+  // Ab dem Jahreswechsel zählt die Kachel weiter ab Startdatum (nicht nur das neue Kalenderjahr), dann mit Jahreszahl.
+  $('#yearTileLabel').textContent = D.startDate ? 'Seit ' + (D.startDate.slice(0, 4) === t.slice(0, 4) ? dm(D.startDate) : dmy(D.startDate)) : 'Jahr';
 
   renderHero();
 
